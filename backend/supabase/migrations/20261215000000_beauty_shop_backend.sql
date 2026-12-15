@@ -388,7 +388,9 @@ begin
 
   for v_item in select * from jsonb_array_elements(p_items)
   loop
+    v_variant := null;
     select * into v_product from public.products where id = (v_item->>'product_id')::uuid;
+
     v_unit_price := coalesce(v_product.discount_price, v_product.price);
     v_quantity := least(greatest(coalesce((v_item->>'quantity')::integer, 1), 1), 99);
     if v_item->>'variant_id' is not null then

@@ -1,0 +1,14 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Heart, ShoppingBag } from "lucide-react";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+
+type Product={id:string;name:string;slug:string;price:number;discount_price:number|null;stock_quantity:number;is_bestseller:boolean;category_id:string|null;product_images?:{image_url:string}[]};
+
+export default function ShopPage(){
+ const [products,setProducts]=useState<Product[]>([]); const [search,setSearch]=useState(""); const [sort,setSort]=useState("newest");
+ useEffect(()=>{let active=true;async function load(){try{const supabase=createSupabaseBrowserClient();let query=supabase.from("products").select("id,name,slug,price,discount_price,stock_quantity,is_bestseller,category_id,product_images(image_url)").eq("is_active",true);if(search)query=query.ilike("name",`%${search}%`);if(sort==="price-low")query=query.order("price",{ascending:true});else if(sort==="price-high")query=query.order("price",{ascending:false});else query=query.order("created_at",{ascending:false});const {data}=await query.limit(24);if(active)setProducts((data||[]) as unknown as Product[]);}catch{}}load();return()=>{active=false}},[search,sort]);
+ async function add(productId:string){try{const supabase=createSupabaseBrowserClient();const {data:{user}}=await supabase.auth.getUser();if(!user){window.location.href="/auth";return}let {data:cart}=await supabase.from("carts").select("id").eq("user_id",user.id).maybeSingle();if(!cart){cart=(await supabase.from("carts").insert({user_id:user.id}).select("id").single()).data}if(cart)await supabase.from("cart_items").upsert({cart_id:cart.id,product_id:productId,quantity:1},{onConflict:"cart_id,product_id,variant_id"});window.location.href="/cart"}catch{}}
+ return <main className="shop-page"><p className="eyebrow">THE BEAUTY SHELF</p><h1>Shop Glow &amp; Glam</h1><div className="shop-toolbar"><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search beauty products"/><select value={sort} onChange={e=>setSort(e.target.value)}><option value="newest">Newest</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></div>{products.length?<div className="shop-list">{products.map(p=><article className="product-card" key={p.id}><div className="product-image"><img src={p.product_images?.[0]?.image_url||""} alt={p.name}/>{p.is_bestseller&&<span className="badge">Bestseller</span>}<button className="wish"><Heart/></button></div><h3>{p.name}</h3><div className="product-bottom"><strong>KES {(p.discount_price??p.price).toLocaleString()}</strong><button className="add-button" onClick={()=>add(p.id)} disabled={p.stock_quantity<1}><ShoppingBag/> {p.stock_quantity<1?"Sold out":"Add"}</button></div></article>)}</div>:<div className="empty-state"><h2>No products found</h2><p>Products will appear here once the Supabase database is seeded.</p></div>}</main>;
+}

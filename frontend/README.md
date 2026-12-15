@@ -60,6 +60,22 @@ Configure `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, `MPESA_SHORTCODE`, `MPE
 
 No database connection is claimed until the real project URL and publishable key are configured and a live query succeeds.
 
+## Supabase frontend setup
+
+Copy `../.env.example` to `.env.local` and configure:
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` or `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+
+Run:
+
+```powershell
+npm install
+npm run dev
+```
+
+The storefront is available at `http://localhost:3000`, with authentication at `/auth`, account at `/account`, shop at `/shop`, cart at `/cart`, and checkout at `/checkout`.
+
 ## Supabase RLS
 
 The migration enables RLS across application tables, protects administrator operations with a non-recursive `is_admin()` helper, and provides public read access for active storefront records. Storage buckets and avatar policies are included.
