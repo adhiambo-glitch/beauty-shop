@@ -1,0 +1,25 @@
+{
+  "name": "glow-and-glam-backend",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "npx supabase start",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "tsx prisma/seed.ts",
+    "functions:serve": "npx supabase functions serve",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.0",
+    "@supabase/supabase-js": "^2.120.0",
+    "bcryptjs": "^3.0.3",
+    "jose": "^6.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "prisma": "6.19.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5"
+  }
+}

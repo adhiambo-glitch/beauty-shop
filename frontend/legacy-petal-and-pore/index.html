@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Petal &amp; Pore – Beauty shop</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="bar"><div class="wrap nav">
+  <a class="logo" href="#top">Petal &amp; Pore</a>
+  <nav><a href="#shop">Shop</a><a href="#about">About</a><a href="#services">Services</a><a href="#reviews">Reviews</a><a href="#faq">FAQ</a><a href="#visit">Visit</a>
+  <button class="bagbtn" id="bag" aria-label="Shopping bag">Bag (0)</button></nav>
+</div></header>
+
+<main id="top">
+<section class="hero"><div class="wrap two">
+  <div>
+    <h1>Skincare and makeup, chosen by people who use it.</h1>
+    <p class="lead">A small shop for kind skincare, honest makeup and body care that smells good. Pick a tone to preview the look, then shop the range.</p>
+    <a class="btn" href="#shop">Shop the range</a>
+    <div class="pick"><b>Pick a tone</b><div class="swatches" id="swatches"></div></div>
+  </div>
+  <div class="stage" aria-hidden="true"><div class="tube"><s></s><u></u><i></i></div><span id="toneName">Navy</span></div>
+</div></section>
+
+<section class="strip"><div class="wrap three">
+  <div><h3>Free delivery</h3><p>On every order over $40.</p></div>
+  <div><h3>Skin-first formulas</h3><p>No fragrance in our sensitive range.</p></div>
+  <div><h3>30-day returns</h3><p>Not right for you? Send it back.</p></div>
+</div></section>
+
+<section id="shop"><div class="wrap">
+  <h2>The shop</h2>
+  <div class="filters" id="filters"></div>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<section id="about" class="dark"><div class="wrap two">
+  <div><h2>About the shop</h2></div>
+  <div>
+    <p>Petal &amp; Pore started as a single shelf in a corner store. We were tired of crowded counters and confusing labels, so we built a shop where every product is tested by our team first.</p>
+    <p>Today we stock a small range of skincare, makeup and body care. If we wouldn’t put it on our own skin, it doesn’t go on the shelf.</p>
+    <div class="stats"><div><b>8 years</b><span>in business</span></div><div><b>40+</b><span>products, all tested</span></div><div><b>12,000</b><span>happy customers</span></div></div>
+  </div>
+</div></section>
+
+<section id="services"><div class="wrap">
+  <h2>Services</h2>
+  <div class="menu">
+    <div><h3>Skin consultation</h3><p>15 minutes with a specialist to plan your routine.</p><b>Free</b></div>
+    <div><h3>Express facial</h3><p>Cleanse, exfoliate and mask in 30 minutes.</p><b>$45</b></div>
+    <div><h3>Signature facial</h3><p>A full 60-minute treatment with massage.</p><b>$85</b></div>
+    <div><h3>Makeup application</h3><p>Day or evening looks for events and photos.</p><b>$60</b></div>
+    <div><h3>Brow shaping</h3><p>Wax, trim and tint for a clean, natural arch.</p><b>$25</b></div>
+    <div><h3>Bridal package</h3><p>Trial session plus makeup on the wedding day.</p><b>$220</b></div>
+  </div>
+</div></section>
+
+<section id="reviews" class="grey"><div class="wrap">
+  <h2>What customers say</h2>
+  <div class="three quotes">
+    <blockquote><p>My skin has never been calmer. The cleanser and barrier cream are all I use now.</p><cite>Amina K.</cite></blockquote>
+    <blockquote><p>The consultation saved me money. They talked me out of three things I didn’t need.</p><cite>Grace M.</cite></blockquote>
+    <blockquote><p>The lip tint lasts through lunch and dinner. I’ve bought it in two colours.</p><cite>Lena P.</cite></blockquote>
+  </div>
+</div></section>
+
+<section id="journal"><div class="wrap">
+  <h2>From the journal</h2>
+  <div class="three">
+    <article class="tip"><h3>Build a routine in three steps</h3><p>Cleanse, moisturise and protect. Start there before adding anything else.</p></article>
+    <article class="tip"><h3>How to find your base shade</h3><p>Test along your jawline in natural light, then wait ten minutes.</p></article>
+    <article class="tip"><h3>Layering products in order</h3><p>Go from thinnest to thickest: serum first, cream next, oil last.</p></article>
+  </div>
+</div></section>
+
+<section id="faq" class="grey"><div class="wrap narrow">
+  <h2>Questions</h2>
+  <details><summary>How long does delivery take?</summary><p>Orders arrive within 2 to 4 working days. You’ll get a tracking link by email.</p></details>
+  <details><summary>Are your products cruelty-free?</summary><p>Yes. None of our products or ingredients are tested on animals.</p></details>
+  <details><summary>Can I return an opened product?</summary><p>Yes, within 30 days if you had a reaction or it didn’t suit your skin.</p></details>
+  <details><summary>Do I need an appointment for services?</summary><p>Yes for facials and makeup. Consultations and brow shaping take walk-ins when we have space.</p></details>
+</div></section>
+
+<section id="visit" class="dark"><div class="wrap two">
+  <div>
+    <h2>Visit us</h2>
+    <p>12 Market Street, Your City</p>
+    <p>Monday to Saturday, 9:00 to 18:00</p>
+    <p>hello@petalandpore.example<br>+000 000 000 000</p>
+  </div>
+  <div>
+    <h2>Get offers by email</h2>
+    <form id="signup"><input id="email" type="email" placeholder="Your email address" aria-label="Email address" required><button class="btn light" type="submit">Subscribe</button></form>
+    <div id="msg" role="status"></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">© 2026 Petal &amp; Pore. Sample content: replace names, prices and contact details with your own.</div></footer>
+<script src="script.js"></script>
+</body>
+</html>
