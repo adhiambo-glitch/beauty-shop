@@ -47,6 +47,29 @@ Change these credentials immediately after database setup.
 
 Configure `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, `MPESA_SHORTCODE`, `MPESA_PASSKEY`, `MPESA_CALLBACK_URL`, and `MPESA_ENVIRONMENT=sandbox`. The callback must be publicly accessible; use a Vercel deployment or HTTPS tunnel for local callback testing. Never confirm M-Pesa payment on the frontend alone.
 
+# Supabase backend setup
+
+1. Create a Supabase project.
+2. Copy `.env.example` to `.env.local`.
+3. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or the anon key).
+4. Set `SUPABASE_SERVICE_ROLE_KEY` only on the server and never in browser code.
+5. Apply `supabase/migrations/20261215000000_beauty_shop_backend.sql` in the Supabase SQL Editor or through the Supabase CLI.
+6. Run `supabase/seed.sql` to add sample categories and products.
+7. Deploy `supabase/functions/mpesa-stk-push` and `supabase/functions/mpesa-callback`.
+8. Add M-Pesa secrets using `supabase secrets set`.
+
+No database connection is claimed until the real project URL and publishable key are configured and a live query succeeds.
+
+## Supabase RLS
+
+The migration enables RLS across application tables, protects administrator operations with a non-recursive `is_admin()` helper, and provides public read access for active storefront records. Storage buckets and avatar policies are included.
+
+## M-Pesa secrets
+
+```bash
+supabase secrets set MPESA_CONSUMER_KEY=... MPESA_CONSUMER_SECRET=... MPESA_SHORTCODE=... MPESA_PASSKEY=... MPESA_CALLBACK_URL=... MPESA_ENVIRONMENT=sandbox
+```
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
