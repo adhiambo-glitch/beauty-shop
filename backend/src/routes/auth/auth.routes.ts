@@ -9,6 +9,7 @@ import {
   logout,
   getProfile,
   updateProfile,
+  changePassword,
 } from "../../controllers/auth/auth.controller.js";
 
 import { requireAuth } from "../../middleware/auth/auth.middleware.js";
@@ -18,6 +19,7 @@ import {
   loginSchema,
   refreshSchema,
   updateProfileSchema,
+  changePasswordSchema,
 } from "../../validators/auth.validator.js";
 
 const router = Router();
@@ -30,6 +32,17 @@ const authRateLimiter = rateLimit({
   message: {
     success: false,
     message: "Too many authentication attempts. Please try again later.",
+  },
+});
+
+const passwordChangeRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: "Too many password change attempts. Please try again later.",
   },
 });
 
@@ -103,6 +116,14 @@ router.put(
   requireAuth,
   validateBody(updateProfileSchema),
   updateProfile
+);
+
+router.put(
+  "/change-password",
+  requireAuth,
+  passwordChangeRateLimiter,
+  validateBody(changePasswordSchema),
+  changePassword
 );
 
 router.post(

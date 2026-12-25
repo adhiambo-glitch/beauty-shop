@@ -15,6 +15,10 @@ import {
   updateCustomerProfile,
 } from "../../services/auth/profile.service.js";
 
+import {
+  changeCustomerPassword,
+} from "../../services/auth/password-management.service.js";
+
 import prisma from "../../config/database.js";
 
 const ACCESS_COOKIE = "gg_access";
@@ -345,6 +349,76 @@ export async function updateProfile(
     res.status(500).json({
       success: false,
       message: "Unable to update your profile. Please try again.",
+    });
+  }
+}
+
+// CHANGE CUSTOMER PASSWORD
+export async function changePassword(
+  req: Request,
+  res: Response
+): Promise<void> {
+  try {
+    if (!req.auth) {
+      res.status(401).json({
+        success: false,
+        message: "Authentication is required.",
+      });
+      return;
+    }
+
+    await changeCustomerPassword(
+      req.auth.userId,
+      req.body
+    );
+
+    clearAuthCookies(res);
+
+    res.status(200).json({
+      success: true,
+      message:
+        "Your password has been changed successfully. Please log in again.",
+    });
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message === "Your current password is incorrect."
+    ) {
+      res.status(400).json({
+        success: false,
+        message: error.message,
+      });
+      return;
+    }
+
+    if (
+      error instanceof Error &&
+      error.message ===
+        "Your new password must be different from your current password."
+    ) {
+      res.status(400).json({
+        success: false,
+        message: error.message,
+      });
+      return;
+    }
+
+    if (
+      error instanceof Error &&
+      error.message === "Customer account not found or inactive."
+    ) {
+      res.status(404).json({
+        success: false,
+        message: "Customer account not found or inactive.",
+      });
+      return;
+    }
+
+    console.error("Password change error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to change your password. Please try again.",
     });
   }
 }
