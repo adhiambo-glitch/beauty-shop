@@ -47,3 +47,7 @@ Desktop.ini
 # Prisma local development files
 *.db
 *.db-journal
+
+# Generated Prisma client
+src/generated/prisma/
+**/src/generated/prisma/
