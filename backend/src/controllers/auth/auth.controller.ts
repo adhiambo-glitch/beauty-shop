@@ -1,0 +1,198 @@
+
+import type { Request, Response } from "express";
+import {
+  registerUser,
+  loginUser,
+} from "../../services/auth/auth.service.js";
+import { rotateSession } from "../../services/auth/session.service.js";
+
+const ACCESS_COOKIE = "gg_access";
+const REFRESH_COOKIE = "gg_refresh";
+
+const isProduction = process.env.NODE_ENV === "production";
+
+const cookieOptions = {
+  httpOnly: true,
+  secure: isProduction,
+  sameSite: "lax" as const,
+  path: "/",
+};
+
+const ACCESS_MAX_AGE = 15 * 60 * 1000;
+const REFRESH_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
+
+function setAuthCookies(
+  res: Response,
+  accessToken: string,
+  refreshToken: string
+) {
+  res.cookie(ACCESS_COOKIE, accessToken, {
+    ...cookieOptions,
+    maxAge: ACCESS_MAX_AGE,
+  });
+
+  res.cookie(REFRESH_COOKIE, refreshToken, {
+    ...cookieOptions,
+    maxAge: REFRESH_MAX_AGE,
+  });
+}
+
+function clearAuthCookies(res: Response) {
+  res.clearCookie(ACCESS_COOKIE, cookieOptions);
+  res.clearCookie(REFRESH_COOKIE, cookieOptions);
+}
+
+function isUniqueConstraintError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === "P2002"
+  );
+}
+
+function getSessionMetadata(req: Request) {
+  return {
+    userAgent: req.get("user-agent") || undefined,
+    ipAddress: req.ip || undefined,
+  };
+}
+
+export async function register(
+  req: Request,
+  res: Response
+): Promise<void> {
+  try {
+    const result = await registerUser(
+      req.body,
+      getSessionMetadata(req)
+    );
+
+    setAuthCookies(
+      res,
+      result.session.accessToken,
+      result.session.refreshToken
+    );
+
+    res.status(201).json({
+      success: true,
+      message: "Your account has been created successfully.",
+      data: {
+        user: result.user,
+      },
+    });
+  } catch (error) {
+    if (isUniqueConstraintError(error)) {
+      res.status(409).json({
+        success: false,
+        message: "An account with these details already exists.",
+      });
+      return;
+    }
+
+    if (error instanceof Error) {
+      if (
+        error.message.includes("already exists")
+      ) {
+        res.status(409).json({
+          success: false,
+          message: error.message,
+        });
+        return;
+      }
+    }
+
+    console.error("Registration error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to create your account. Please try again.",
+    });
+  }
+}
+
+export async function login(
+  req: Request,
+  res: Response
+): Promise<void> {
+  try {
+    const result = await loginUser(
+      req.body,
+      getSessionMetadata(req)
+    );
+
+    setAuthCookies(
+      res,
+      result.session.accessToken,
+      result.session.refreshToken
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Login successful.",
+      data: {
+        user: result.user,
+      },
+    });
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message === "Invalid email or password."
+    ) {
+      res.status(401).json({
+        success: false,
+        message: "Invalid email or password.",
+      });
+      return;
+    }
+
+    console.error("Login error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to log in. Please try again.",
+    });
+  }
+}
+
+export async function refresh(
+  req: Request,
+  res: Response
+): Promise<void> {
+  try {
+    const refreshToken = req.cookies?.[REFRESH_COOKIE];
+
+    if (!refreshToken || typeof refreshToken !== "string") {
+      clearAuthCookies(res);
+
+      res.status(401).json({
+        success: false,
+        message: "Authentication session is missing.",
+      });
+      return;
+    }
+
+    const result = await rotateSession(refreshToken);
+
+    setAuthCookies(
+      res,
+      result.accessToken,
+      result.refreshToken
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Session refreshed successfully.",
+      data: {
+        user: result.user,
+      },
+    });
+  } catch (error) {
+    clearAuthCookies(res);
+
+    res.status(401).json({
+      success: false,
+      message: "Your session has expired. Please log in again.",
+    });
+  }
+}
