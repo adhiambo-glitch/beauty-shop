@@ -8,6 +8,7 @@ import {
   refresh,
   logout,
   getProfile,
+  updateProfile,
 } from "../../controllers/auth/auth.controller.js";
 
 import { requireAuth } from "../../middleware/auth/auth.middleware.js";
@@ -16,6 +17,7 @@ import {
   registerSchema,
   loginSchema,
   refreshSchema,
+  updateProfileSchema,
 } from "../../validators/auth.validator.js";
 
 const router = Router();
@@ -67,7 +69,7 @@ function validateBody(schema: {
   };
 }
 
-// Public authentication routes
+// PUBLIC AUTHENTICATION ROUTES
 router.post(
   "/register",
   authRateLimiter,
@@ -89,11 +91,18 @@ router.post(
   refresh
 );
 
-// Protected customer routes
+// PROTECTED CUSTOMER ROUTES
 router.get(
   "/me",
   requireAuth,
   getProfile
+);
+
+router.put(
+  "/me",
+  requireAuth,
+  validateBody(updateProfileSchema),
+  updateProfile
 );
 
 router.post(

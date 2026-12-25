@@ -1,13 +1,19 @@
 
 import type { Request, Response } from "express";
+
 import {
   registerUser,
   loginUser,
 } from "../../services/auth/auth.service.js";
+
 import {
   rotateSession,
   revokeSession,
 } from "../../services/auth/session.service.js";
+
+import {
+  updateCustomerProfile,
+} from "../../services/auth/profile.service.js";
 
 import prisma from "../../config/database.js";
 
@@ -63,6 +69,7 @@ function getSessionMetadata(req: Request) {
   };
 }
 
+// CUSTOMER REGISTRATION
 export async function register(
   req: Request,
   res: Response
@@ -95,16 +102,15 @@ export async function register(
       return;
     }
 
-    if (error instanceof Error) {
-      if (
-        error.message.includes("already exists")
-      ) {
-        res.status(409).json({
-          success: false,
-          message: error.message,
-        });
-        return;
-      }
+    if (
+      error instanceof Error &&
+      error.message.includes("already exists")
+    ) {
+      res.status(409).json({
+        success: false,
+        message: error.message,
+      });
+      return;
     }
 
     console.error("Registration error:", error);
@@ -116,6 +122,7 @@ export async function register(
   }
 }
 
+// CUSTOMER LOGIN
 export async function login(
   req: Request,
   res: Response
@@ -160,6 +167,7 @@ export async function login(
   }
 }
 
+// REFRESH AUTHENTICATION SESSION
 export async function refresh(
   req: Request,
   res: Response
@@ -202,7 +210,7 @@ export async function refresh(
   }
 }
 
-
+// CUSTOMER LOGOUT
 export async function logout(
   req: Request,
   res: Response
@@ -231,7 +239,7 @@ export async function logout(
   }
 }
 
-
+// GET CUSTOMER PROFILE
 export async function getProfile(
   req: Request,
   res: Response
@@ -282,6 +290,61 @@ export async function getProfile(
     res.status(500).json({
       success: false,
       message: "Unable to retrieve your profile.",
+    });
+  }
+}
+
+// UPDATE CUSTOMER PROFILE
+export async function updateProfile(
+  req: Request,
+  res: Response
+): Promise<void> {
+  try {
+    if (!req.auth) {
+      res.status(401).json({
+        success: false,
+        message: "Authentication is required.",
+      });
+      return;
+    }
+
+    const user = await updateCustomerProfile(
+      req.auth.userId,
+      req.body
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Your profile has been updated successfully.",
+      data: {
+        user,
+      },
+    });
+  } catch (error) {
+    if (isUniqueConstraintError(error)) {
+      res.status(409).json({
+        success: false,
+        message: "This phone number is already registered.",
+      });
+      return;
+    }
+
+    if (
+      error instanceof Error &&
+      error.message === "This phone number is already registered."
+    ) {
+      res.status(409).json({
+        success: false,
+        message: error.message,
+      });
+      return;
+    }
+
+    console.error("Profile update error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to update your profile. Please try again.",
     });
   }
 }
