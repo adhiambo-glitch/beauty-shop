@@ -4,7 +4,12 @@ import {
   registerUser,
   loginUser,
 } from "../../services/auth/auth.service.js";
-import { rotateSession } from "../../services/auth/session.service.js";
+import {
+  rotateSession,
+  revokeSession,
+} from "../../services/auth/session.service.js";
+
+import prisma from "../../config/database.js";
 
 const ACCESS_COOKIE = "gg_access";
 const REFRESH_COOKIE = "gg_refresh";
@@ -193,6 +198,90 @@ export async function refresh(
     res.status(401).json({
       success: false,
       message: "Your session has expired. Please log in again.",
+    });
+  }
+}
+
+
+export async function logout(
+  req: Request,
+  res: Response
+): Promise<void> {
+  try {
+    if (req.auth) {
+      await revokeSession(
+        req.auth.sessionId,
+        req.auth.userId
+      );
+    }
+
+    clearAuthCookies(res);
+
+    res.status(200).json({
+      success: true,
+      message: "You have been logged out successfully.",
+    });
+  } catch (error) {
+    console.error("Logout error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to log out. Please try again.",
+    });
+  }
+}
+
+
+export async function getProfile(
+  req: Request,
+  res: Response
+): Promise<void> {
+  try {
+    if (!req.auth) {
+      res.status(401).json({
+        success: false,
+        message: "Authentication is required.",
+      });
+      return;
+    }
+
+    const user = await prisma.user.findUnique({
+      where: {
+        id: req.auth.userId,
+      },
+      select: {
+        id: true,
+        firstName: true,
+        lastName: true,
+        email: true,
+        phone: true,
+        role: true,
+        emailVerifiedAt: true,
+        createdAt: true,
+      },
+    });
+
+    if (!user) {
+      res.status(404).json({
+        success: false,
+        message: "Customer account not found.",
+      });
+      return;
+    }
+
+    res.status(200).json({
+      success: true,
+      message: "Customer profile retrieved successfully.",
+      data: {
+        user,
+      },
+    });
+  } catch (error) {
+    console.error("Profile retrieval error:", error);
+
+    res.status(500).json({
+      success: false,
+      message: "Unable to retrieve your profile.",
     });
   }
 }

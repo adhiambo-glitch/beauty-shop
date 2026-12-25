@@ -1,11 +1,17 @@
 
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
+
 import {
   register,
   login,
   refresh,
+  logout,
+  getProfile,
 } from "../../controllers/auth/auth.controller.js";
+
+import { requireAuth } from "../../middleware/auth/auth.middleware.js";
+
 import {
   registerSchema,
   loginSchema,
@@ -61,6 +67,7 @@ function validateBody(schema: {
   };
 }
 
+// Public authentication routes
 router.post(
   "/register",
   authRateLimiter,
@@ -80,6 +87,19 @@ router.post(
   authRateLimiter,
   validateBody(refreshSchema),
   refresh
+);
+
+// Protected customer routes
+router.get(
+  "/me",
+  requireAuth,
+  getProfile
+);
+
+router.post(
+  "/logout",
+  requireAuth,
+  logout
 );
 
 export default router;
