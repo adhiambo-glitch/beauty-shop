@@ -10,6 +10,7 @@ import {
   Menu,
   X,
 } from "lucide-react";
+import { useCart } from "@/components/cart/cart-provider";
 
 const navigation = [
   { label: "Home", href: "/" },
@@ -21,6 +22,7 @@ const navigation = [
 
 export default function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { itemCount, isLoaded } = useCart();
 
   function closeMenu() {
     setMenuOpen(false);
@@ -61,17 +63,31 @@ export default function SiteHeader() {
 
           <Link
             href="/cart"
-            className="icon-link"
-            aria-label="Shopping cart"
+            className="icon-link cart-icon-link"
+            aria-label={
+              isLoaded
+                ? `Shopping cart, ${itemCount} items`
+                : "Shopping cart"
+            }
           >
             <ShoppingBag size={19} />
+
+            {isLoaded && itemCount > 0 && (
+              <span className="cart-count-badge" aria-hidden="true">
+                {itemCount > 99 ? "99+" : itemCount}
+              </span>
+            )}
           </Link>
 
           <button
             type="button"
             className="mobile-menu-button"
             onClick={() => setMenuOpen((current) => !current)}
-            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-label={
+              menuOpen
+                ? "Close navigation menu"
+                : "Open navigation menu"
+            }
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
           >
