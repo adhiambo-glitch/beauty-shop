@@ -117,7 +117,7 @@ export const products: Product[] = [
     price: 2400,
     description: "A little luxury, every day.",
     image:
-      "https://images.unsplash.com/photo-1631214540242-9b7f5e1b9b45?auto=format&fit=crop&w=700&q=85",
+      "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=700&q=85",
     featured: true,
     isDemo: true,
   },

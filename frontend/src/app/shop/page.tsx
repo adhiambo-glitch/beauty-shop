@@ -153,7 +153,12 @@ export default function ShopPage() {
 
         <div className="shop-grid" aria-live="polite">
           {filteredProducts.map((product) => (
-            <article className="shop-product-card" key={product.id}>
+            <Link
+                href={`/shop/${product.slug}`}
+                className="shop-product-card"
+                aria-label={`View ${product.name} details`}
+                key={product.id}
+                >
               <div className="shop-product-image">
                 <Image
                     src={product.image}
@@ -186,7 +191,7 @@ export default function ShopPage() {
                   </span>
                 </div>
               </div>
-            </article>
+            </Link>
           ))}
         </div>
 
